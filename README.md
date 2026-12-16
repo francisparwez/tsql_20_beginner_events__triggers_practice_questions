@@ -19,6 +19,7 @@ A beginner-friendly Microsoft SQL Server / T-SQL practice project based on a **R
 ```text
 tsql_20_beginner_events__triggers_practice_questions/
 ├── 00_db_table_creation__insertion.sql
+├── 01_beginner.sql
 └── README.md
 ```
 
@@ -79,7 +80,8 @@ The data is synthetic and intended for learning and testing.
 3. Open `00_db_table_creation__insertion.sql`.
 4. Execute the complete script.
 5. Confirm that `RetailEventsTriggersDB` has been created and that each table contains 75 initial records.
-6. Select `RetailEventsTriggersDB` and work through the practice questions one at a time.
+6. Select `RetailEventsTriggersDB` and execute the relevant exercise script after the setup script.
+7. Continue working through the remaining practice questions one at a time.
 
 > **Important:** The setup script drops and recreates `RetailEventsTriggersDB` if a database with that name already exists. Running it again will delete the existing contents of that database. Use a disposable practice environment and back up anything you need before execution.
 
@@ -87,20 +89,22 @@ The data is synthetic and intended for learning and testing.
 
 The practice set follows real-world scenarios from the retail database.
 
+**Progress:** Exercise 01 is implemented in `01_beginner.sql`. The script creates `dbo.trg_Customers_AfterInsert`, writes customer-creation details to `dbo.AuditLog`, tests a single-row insert, and tests a multi-row insert to demonstrate set-based trigger logic. Exercises 02–20 remain available for practice.
+
 ### DML Triggers – Auditing and Validation
 
-|   # | Practice question                                                 | Main concepts                                                   |
-| --: | ----------------------------------------------------------------- | --------------------------------------------------------------- |
-|  01 | Create an audit trail when a new customer is added.               | `AFTER INSERT`, `inserted`, audit logging                       |
-|  02 | Log changes to product prices.                                    | `AFTER UPDATE`, `inserted`, `deleted`, change detection         |
-|  03 | Prevent a product price from becoming negative.                   | `AFTER INSERT, UPDATE`, validation, `THROW`                     |
-|  04 | Prevent deleting a customer who has orders.                       | `INSTEAD OF DELETE`, `deleted`, business rules                  |
-|  05 | Record deleted orders in an audit table.                          | `AFTER DELETE`, `deleted`, foreign-key dependencies             |
-|  06 | Automatically reduce stock when an order item is inserted.        | `AFTER INSERT`, set-based updates, aggregation, stock movements |
-|  07 | Stop an order item when there is insufficient stock.              | `inserted`, stock validation, `THROW`                           |
-|  08 | Create an audit record when an order's status changes to Shipped. | `AFTER UPDATE`, status-change auditing                          |
-|  09 | Prevent employees from receiving an unrealistic salary.           | `AFTER INSERT, UPDATE`, validation, `THROW`                     |
-|  10 | Keep a log when an employee changes department.                   | `inserted`, `deleted`, change tracking                          |
+|   # | Practice question                                                 | Main concepts                                                                                                         |
+| --: | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+|  01 | Create an audit trail when a new customer is added.               | **Completed** — `trg_Customers_AfterInsert`, `AFTER INSERT`, `inserted`, `AuditLog`, single-row and multi-row testing |
+|  02 | Log changes to product prices.                                    | `AFTER UPDATE`, `inserted`, `deleted`, change detection                                                               |
+|  03 | Prevent a product price from becoming negative.                   | `AFTER INSERT, UPDATE`, validation, `THROW`                                                                           |
+|  04 | Prevent deleting a customer who has orders.                       | `INSTEAD OF DELETE`, `deleted`, business rules                                                                        |
+|  05 | Record deleted orders in an audit table.                          | `AFTER DELETE`, `deleted`, foreign-key dependencies                                                                   |
+|  06 | Automatically reduce stock when an order item is inserted.        | `AFTER INSERT`, set-based updates, aggregation, stock movements                                                       |
+|  07 | Stop an order item when there is insufficient stock.              | `inserted`, stock validation, `THROW`                                                                                 |
+|  08 | Create an audit record when an order's status changes to Shipped. | `AFTER UPDATE`, status-change auditing                                                                                |
+|  09 | Prevent employees from receiving an unrealistic salary.           | `AFTER INSERT, UPDATE`, validation, `THROW`                                                                           |
+|  10 | Keep a log when an employee changes department.                   | `inserted`, `deleted`, change tracking                                                                                |
 
 ### DDL Triggers and Scheduled Automation
 
@@ -126,6 +130,7 @@ The practice set follows real-world scenarios from the retail database.
 
 ## Important Learning Notes
 
+- **Exercise 01 implementation:** `dbo.trg_Customers_AfterInsert` is an `AFTER INSERT` trigger on `dbo.Customers`. It reads every inserted row and writes the customer ID and name to `dbo.AuditLog`. The exercise script tests both a single-row insert and a three-row insert.
 - **Triggers are statement-level:** one statement can affect multiple rows. Write set-based trigger logic and do not assume that `inserted` or `deleted` contains only one row.
 - **`inserted` and `deleted`:** for an `INSERT`, `inserted` contains the new rows; for a `DELETE`, `deleted` contains the removed rows; for an `UPDATE`, `deleted` contains the old values and `inserted` contains the new values.
 - **Prefer constraints for simple rules:** a `CHECK` constraint is usually simpler for straightforward row-level validation, such as preventing a negative price.
@@ -183,12 +188,13 @@ ORDER BY name;
 ## Recommended Practice Workflow
 
 1. Run the database creation and data insertion script.
-2. Read the scenario and identify the table and event involved.
-3. Predict what should happen before creating the trigger or job.
-4. Implement and test one exercise at a time.
-5. Verify the outcome using `AuditLog`, `StockMovements`, table contents, and SQL Server metadata views.
-6. Use a disposable database copy for destructive tests and exercises that intentionally raise errors.
-7. Record what you learned about trigger behaviour, multi-row statements, and transaction rollback.
+2. Execute `01_beginner.sql` to create and test the customer audit trigger.
+3. Read each remaining scenario and identify the table and event involved.
+4. Predict what should happen before creating the trigger or job.
+5. Implement and test one exercise at a time.
+6. Verify the outcome using `AuditLog`, `StockMovements`, table contents, and SQL Server metadata views.
+7. Use a disposable database copy for destructive tests and exercises that intentionally raise errors.
+8. Record what you learned about trigger behaviour, multi-row statements, and transaction rollback.
 
 ## Learning Outcomes
 
