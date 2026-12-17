@@ -88,3 +88,62 @@ FROM dbo.AuditLog
 WHERE
     TableName = N'Customers'
 ORDER BY AuditID DESC;
+
+-- Exercise 02: Log changes to product prices
+
+-- Real-life problem
+-- Management wants to know the old and new price whenever a product price changes.
+
+-- What you need to understand
+-- For UPDATE triggers, SQL Server exposes deleted (old values) and inserted (new values). Join them by the primary key.
+
+-- Why it works / learning point
+-- deleted stores the before-image; inserted stores the after-image. The WHERE clause avoids logging unrelated updates.
+
+USE RetailEventsTriggersDB;
+GO
+
+CREATE OR ALTER TRIGGER dbo.trg_Products_PriceAudit
+ON dbo.Products
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON;
+
+INSERT dbo.AuditLog (EventType, TableName, EventDescription)
+SELECT N'UPDATE', N'Products',
+CONCAT(N'Product ', i.ProductID, N' price changed from ',
+d.UnitPrice, N' to ', i.UnitPrice)
+FROM inserted i
+JOIN deleted d ON d.ProductID = i.ProductID
+WHERE i.UnitPrice <> d.UnitPrice;
+END;
+GO
+
+UPDATE dbo.Products
+SET
+    UnitPrice = UnitPrice + 10
+WHERE
+    ProductID = 1;
+
+SELECT
+    TOP (10) AuditID,
+    EventType,
+    TableName,
+    EventDescription
+FROM dbo.AuditLog
+WHERE
+    TableName = N'Products'
+ORDER BY AuditID DESC;
+
+UPDATE dbo.Products
+SET
+    ProductName = ProductName + N' Updated'
+WHERE
+    ProductID = 1;
+
+UPDATE dbo.Products
+SET
+    UnitPrice = UnitPrice + 5
+WHERE
+    ProductID IN (1, 2, 3);
